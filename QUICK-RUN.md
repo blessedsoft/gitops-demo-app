@@ -15,12 +15,19 @@ push application to main
   → manually promote the tested tag to production
 ```
 
+
 ## 1. Configure `gitops-config`
+
+
 
 In the `blessedsoft/gitops-config` repository, replace the placeholders as follows:
 
+
+
+
+
 | File | Replace | With |
-|---|---|---|
+| --- | --- | --- |
 | `base/deployment.yaml` | `ghcr.io/REPLACE_OWNER/gitops-demo` | `ghcr.io/blessedsoft/gitops-demo` |
 | `overlays/staging/kustomization.yaml` | `REPLACE_OWNER` | `blessedsoft` |
 | `overlays/production/kustomization.yaml` | `REPLACE_OWNER` | `blessedsoft` |
@@ -68,15 +75,15 @@ Make the GHCR package public, or configure Kubernetes image-pull credentials if 
 
 From the `gitops-demo-app` directory:
 
-```powershell
+```cmd
 docker build -t gitops-demo:local app
 docker run --rm -p 8080:8080 gitops-demo:local
 ```
 
 Verify the service:
 
-```powershell
-Invoke-WebRequest http://localhost:8080/healthz | Select-Object -ExpandProperty Content
+```cmd
+curl.exe http://localhost:8080/healthz
 ```
 
 Expected response:
@@ -87,15 +94,23 @@ Expected response:
 
 Run unit tests when Python 3.12 is installed:
 
-```powershell
+```cmd
 python -m unittest discover -s app -p "test_*.py" -v
 ```
 
 ## 5. Install the Argo CD applications
 
-First install Argo CD in the Kubernetes cluster. Then, from a local clone of `gitops-config`, run:
+Install Argo CD in the Kubernetes cluster:
 
-```powershell
+```cmd
+kubectl create namespace argocd
+kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl -n argocd wait --for=condition=Available deployment/argocd-server --timeout=180s
+```
+
+Then, from a local clone of `gitops-config`, run:
+
+```cmd
 kubectl apply -f namespaces.yaml
 kubectl apply -f argocd/staging.yaml
 kubectl apply -f argocd/production.yaml
@@ -105,7 +120,7 @@ Staging is configured for automatic sync. Production is intentionally manual.
 
 Check Argo CD or use:
 
-```powershell
+```cmd
 kubectl -n gitops-staging get pods
 kubectl -n gitops-production get pods
 kubectl -n gitops-staging rollout status deployment/gitops-demo
@@ -115,7 +130,7 @@ kubectl -n gitops-staging rollout status deployment/gitops-demo
 
 Commit an application change and push it to `main`:
 
-```powershell
+```cmd
 git add .
 git commit -m "Update demo application"
 git push origin main
@@ -153,7 +168,7 @@ The workflow updates `overlays/production/kustomization.yaml` in `gitops-config`
 
 Because production is manual, explicitly sync the production Argo CD application after that commit:
 
-```powershell
+```cmd
 argocd app sync gitops-demo-production
 kubectl -n gitops-production rollout status deployment/gitops-demo
 ```
