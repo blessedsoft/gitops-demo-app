@@ -4,17 +4,23 @@ Application repository for the commit-to-production GitOps pipeline.
 
 ## Workflow
 
-```text
-push / pull request
-  -> unit tests + Docker build
-push to main
-  -> GHCR image publish
-  -> staging image-tag commit in gitops-config
-  -> ArgoCD automated staging sync
-manual Promote production workflow
-  -> production image-tag commit
-  -> explicit ArgoCD production sync
+```mermaid
+flowchart TD
+    subgraph CI ["CI & Automated Staging"]
+        A["Push / Pull Request"] --> B["Unit Tests + Docker Build"]
+        C["Push to main"] --> D["GHCR Image Publish"]
+        D --> E["Staging Image-Tag Commit<br/>(gitops-config)"]
+        E --> F["ArgoCD Automated Staging Sync"]
+    end
+
+    subgraph CD ["Manual Production Promotion"]
+        G["Manual 'Promote Production' Workflow"] --> H["Production Image-Tag Commit<br/>(gitops-config)"]
+        H --> I["Explicit ArgoCD Production Sync"]
+    end
+
+    F -.->|"Verified in Staging"| G
 ```
+
 
 ## Repository setup
 
