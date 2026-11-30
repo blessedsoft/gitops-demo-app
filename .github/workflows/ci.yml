@@ -53,7 +53,7 @@ jobs:
         id: meta
         with:
           images: ${{ env.IMAGE }}
-          tags: type=sha
+          tags: type=sha,format=long
       - uses: docker/build-push-action@v6
         with:
           context: app
