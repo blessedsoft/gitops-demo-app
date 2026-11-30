@@ -61,7 +61,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
       - name: Update GitOps repository
         env:
-          GITOPS_REPOSITORY: ${{ vars.GITOPS_REPOSITORY }}
+          GITOPS_REPOSITORY: blessedsoft/gitops-config
           GITOPS_TOKEN: ${{ secrets.GITOPS_TOKEN }}
           IMAGE_TAG: sha-${{ github.sha }}
         run: |

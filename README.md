@@ -24,12 +24,13 @@ flowchart TD
 
 ## Repository setup
 
-1. Set `GITOPS_REPOSITORY` to `OWNER/gitops-config`.
-2. Add `GITOPS_TOKEN` with Contents read/write access to that repository.
-3. Ensure the generated GHCR package is readable by the Kubernetes cluster.
-4. Push to any branch to run tests and a Docker build. Push to `main` to publish and update staging.
-5. After staging is healthy, run **Promote production image** with the tested `sha-<commit>` tag.
-6. Explicitly sync the production ArgoCD Application.
+1. Add `GITOPS_TOKEN` as a repository secret in `blessedsoft/gitops-demo-app`; it needs Contents read/write access to `blessedsoft/gitops-config`.
+2. Ensure the generated `ghcr.io/blessedsoft/gitops-demo` package is readable by the Kubernetes cluster.
+3. Push to any branch to run tests and a Docker build. Push to `main` to publish and update staging.
+4. After staging is healthy, run **Promote production image** with the tested `sha-<commit>` tag.
+5. Explicitly sync the production ArgoCD Application.
+
+The workflows are already configured for `blessedsoft/gitops-config`.
 
 ## Local validation
 

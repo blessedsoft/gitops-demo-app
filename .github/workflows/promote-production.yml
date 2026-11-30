@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Update production GitOps overlay
         env:
-          GITOPS_REPOSITORY: ${{ vars.GITOPS_REPOSITORY }}
+          GITOPS_REPOSITORY: blessedsoft/gitops-config
           GITOPS_TOKEN: ${{ secrets.GITOPS_TOKEN }}
           IMAGE_TAG: ${{ inputs.image_tag }}
         run: |
