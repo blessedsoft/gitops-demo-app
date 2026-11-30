@@ -1,0 +1,32 @@
+name: Promote production image
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "The tested staging tag, for example sha-<commit>"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update production GitOps overlay
+        env:
+          GITOPS_REPOSITORY: ${{ vars.GITOPS_REPOSITORY }}
+          GITOPS_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          test -n "$GITOPS_REPOSITORY" && test -n "$GITOPS_TOKEN"
+          git clone "https://x-access-token:${GITOPS_TOKEN}@github.com/${GITOPS_REPOSITORY}.git" gitops
+          python app/scripts/update-image-tag.py gitops/overlays/production/kustomization.yaml "$IMAGE_TAG"
+          git -C gitops config user.name github-actions[bot]
+          git -C gitops config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git -C gitops add overlays/production/kustomization.yaml
+          git -C gitops diff --cached --quiet || git -C gitops commit -m "chore: promote ${IMAGE_TAG} to production"
+          git -C gitops push
