@@ -1,4 +1,4 @@
-# GitOps Demo — Quick Run
+# GitOps Demo - Quick Run
 
 This guide connects these repositories:
 
@@ -108,12 +108,13 @@ kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubuse
 kubectl -n argocd wait --for=condition=Available deployment/argocd-server --timeout=180s
 ```
 
-Then, from a local clone of `gitops-config`, run:
+Then switch to the `gitops-config` directory before applying its files:
 
 ```cmd
+cd /d C:\Users\<your-user>\Desktop\DEVSECOPS_PROJECTS\caps-project\platform-eng\gitops-config
 kubectl apply -f namespaces.yaml
-kubectl apply -f argocd/staging.yaml
-kubectl apply -f argocd/production.yaml
+kubectl apply -f argocd\staging.yaml
+kubectl apply -f argocd\production.yaml
 ```
 
 Staging is configured for automatic sync. Production is intentionally manual.
@@ -121,12 +122,16 @@ Staging is configured for automatic sync. Production is intentionally manual.
 Check Argo CD or use:
 
 ```cmd
+kubectl -n argocd get applications
 kubectl -n gitops-staging get pods
 kubectl -n gitops-production get pods
-kubectl -n gitops-staging rollout status deployment/gitops-demo
+kubectl -n gitops-staging rollout status deployment/gitops-demo --timeout=180s
 ```
 
-## 6. Publish and deploy  staging
+If you are still in the application repository, the commands above will fail because
+`namespaces.yaml` and `argocd\*.yaml` exist only in `gitops-config`.
+
+## 6. Publish and deploy staging
 
 Commit an application change and push it to `main`:
 
@@ -172,6 +177,110 @@ Because production is manual, explicitly sync the production Argo CD application
 argocd app sync gitops-demo-production
 kubectl -n gitops-production rollout status deployment/gitops-demo
 ```
+
+## 8. Evidence and screenshots
+
+For a complete project demonstration, capture the following evidence. Screenshots may be replaced by copied command output where appropriate.
+
+### A. Repository configuration
+
+Capture the `gitops-config` GitHub commit showing the placeholder replacement. The files should show:
+
+- `ghcr.io/blessedsoft/gitops-demo`
+- `https://github.com/blessedsoft/gitops-config.git`
+
+Also capture the successful push output or the commit page showing the commit is on `main`.
+
+### B. GitHub Actions success
+
+Capture the successful **Build, test and publish** workflow showing these jobs passed:
+
+- `test`
+- `build`
+- `publish`
+
+The workflow summary or logs should show the published image tag, such as `sha-<commit-sha>`.
+
+Do not include the value of `GITOPS_TOKEN` in any screenshot. It is enough to show that the repository secret exists by name in GitHub Settings.
+
+### C. Argo CD installation
+
+From Command Prompt, capture:
+
+```cmd
+kubectl -n argocd get pods
+kubectl get crd applications.argoproj.io
+```
+
+The Argo CD pods should be `Running` or `Completed`, and the `applications.argoproj.io` CRD should exist.
+
+### D. Argo CD application health
+
+Capture:
+
+```cmd
+kubectl -n argocd get applications
+```
+
+The desired result is:
+
+```text
+gitops-demo-staging       Synced       Healthy
+gitops-demo-production    Synced       Healthy
+```
+
+Staging may become `Synced` first. Production becomes `Synced` only after the manual promotion and sync.
+
+### E. Running Kubernetes workloads
+
+Capture:
+
+```cmd
+kubectl -n gitops-staging get deployment,pods,svc
+kubectl -n gitops-production get deployment,pods,svc
+```
+
+Also capture the rollout checks:
+
+```cmd
+kubectl -n gitops-staging rollout status deployment/gitops-demo --timeout=180s
+kubectl -n gitops-production rollout status deployment/gitops-demo --timeout=180s
+```
+
+The deployment should report successfully rolled out and the pods should be `Running` and `Ready`.
+
+### F. Application health response
+
+Use port forwarding and capture the health endpoint response:
+
+```cmd
+kubectl -n gitops-staging port-forward service/gitops-demo 8080:8080
+```
+
+In a second Command Prompt window:
+
+```cmd
+curl.exe http://localhost:8080/healthz
+```
+
+Expected response:
+
+```json
+{"status": "ok", "version": "<published-image-version>"}
+```
+
+The current manifests set `APP_VERSION` to `dev`, so the expected deployed response is usually `"version": "dev"`.
+
+Stop port forwarding with `Ctrl+C` when finished.
+
+### Minimum evidence set
+
+If only a few screenshots are required, submit these four:
+
+1. Successful GitHub Actions workflow.
+2. `kubectl -n argocd get applications` showing staging `Synced` and `Healthy`.
+3. `kubectl -n gitops-staging get pods` plus successful rollout status.
+4. `curl.exe http://localhost:8080/healthz` returning HTTP success and JSON status `ok`.
 
 ## Common failures
 
