@@ -38,3 +38,21 @@ The workflows are already configured for `blessedsoft/gitops-config`.
 python -m unittest discover -s app -p 'test_*.py' -v
 docker build -t gitops-demo:local app
 ```
+
+
+## Evidence
+### Successful GitHub Actions workflow
+![GitHub Actions workflow](github-actions.png)
+
+### Argo CD applications showing Synced and Healthy
+![argo-cd](argo-cd.png)
+
+### Running Kubernetes pods and successful rollout
+![Kubernetes](k8s.png)
+
+### Application
+![Application](image.png)
+
+## Promote Production Image
+![Promote Image](promote.png)
+![Promote-2](promote-2.png)
