@@ -126,7 +126,7 @@ kubectl -n gitops-production get pods
 kubectl -n gitops-staging rollout status deployment/gitops-demo
 ```
 
-## 6. Publish and deploy staging
+## 6. Publish and deploy  staging
 
 Commit an application change and push it to `main`:
 
